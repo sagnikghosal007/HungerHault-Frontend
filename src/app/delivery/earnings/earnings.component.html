@@ -1,0 +1,133 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <h1 class="section-title"> My Earnings</h1>
+
+    @if (error()) {
+      <div class="alert alert-error">{{ error() }}</div>
+    }
+
+    <!-- ── Stats Row ──────────────────────────────────────────────────────── -->
+    <div class="grid grid-4 mb-3">
+
+      <!-- Total Deliveries -->
+      <div class="stat-card">
+        <div class="stat-value">{{ totalDeliveries() }}</div>
+        <div class="stat-label">Total Deliveries</div>
+      </div>
+
+      <!-- Total Earned -->
+      <div class="stat-card" style="border-left-color:var(--success)">
+        <div class="stat-value" style="color:var(--success)">₹{{ totalEarnings() }}</div>
+        <div class="stat-label">Total Earned</div>
+      </div>
+
+      <!-- Per Delivery -->
+      <div class="stat-card" style="border-left-color:var(--accent)">
+        <div class="stat-value" style="color:var(--accent)">₹{{ avgPerDelivery() }}</div>
+        <div class="stat-label">Per Delivery</div>
+      </div>
+
+      <!-- Average Rating -->
+      <div class="stat-card rating-stat-card" style="border-left-color:#FACC15">
+        @if (avgRating() > 0) {
+          <div class="avg-rating-display">
+            <span class="avg-rating-number">{{ avgRating() }}</span>
+            <span class="avg-rating-star">★</span>
+          </div>
+          <div class="stat-label">Avg Rating ({{ ratedDeliveries().length }} reviews)</div>
+        } @else {
+          <div class="stat-value" style="color:var(--text-muted);font-size:28px">—</div>
+          <div class="stat-label">No Ratings Yet</div>
+        }
+      </div>
+
+    </div>
+
+    <!-- ── Delivery History Table ─────────────────────────────────────────── -->
+    <div class="card">
+      <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+        <span>Delivery History</span>
+        @if (totalDeliveries() > 0) {
+          <span class="badge badge-primary">{{ totalDeliveries() }} delivered</span>
+        }
+      </div>
+      <div class="card-body" style="padding:0">
+
+        @if (loading()) {
+          <div class="loading-overlay"><div class="spinner"></div></div>
+
+        } @else if (deliveredRecords().length === 0) {
+          <div class="empty-state">
+            <div class="empty-state-icon">💰</div>
+            <div class="empty-state-title">No deliveries yet</div>
+            <p class="text-muted">Completed deliveries will appear here with customer ratings</p>
+          </div>
+
+        } @else {
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Restaurant</th>
+                  <th>Order Value</th>
+                  <th>Earned</th>
+                  <th>Customer Rating</th>
+                  <th>Delivered On</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (rec of deliveredRecords(); track rec.delivery.deliveryId) {
+                  <tr>
+                    <td><strong>#{{ rec.delivery.orderId }}</strong></td>
+
+                    <td>
+                      @if (rec.order) {
+                        Restaurant #{{ rec.order.restaurantId }}
+                      } @else {
+                        <span class="text-muted">—</span>
+                      }
+                    </td>
+
+                    <td>
+                      @if (rec.order) {
+                        ₹{{ rec.order.totalAmount }}
+                      } @else {
+                        <span class="text-muted">—</span>
+                      }
+                    </td>
+
+                    <td class="earned-cell">
+                      ₹{{ rec.order?.deliveryCharge ?? 30 }}
+                    </td>
+
+                    <!-- Rating column -->
+                    <td>
+                      @if (rec.order?.rating && rec.order!.rating! > 0) {
+                        <div class="rating-cell">
+                          <div class="inline-stars">
+                            @for (s of stars(5); track s) {
+                              <span class="inline-star" [class.filled]="s <= rec.order!.rating!">★</span>
+                            }
+                          </div>
+                          <span class="rating-label-text">{{ ratingLabel(rec.order!.rating) }}</span>
+                        </div>
+                      } @else {
+                        <span class="no-rating-chip">Awaiting review</span>
+                      }
+                    </td>
+
+                    <td>{{ rec.delivery.updatedAt | date:'dd MMM yyyy, hh:mm a' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+      </div>
+    </div>
+
+  </div>
+</div>

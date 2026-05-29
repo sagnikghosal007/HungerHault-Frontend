@@ -1,0 +1,53 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <h1 class="section-title">Checkout</h1>
+    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    <div class="checkout-layout">
+      <div class="checkout-form">
+        <div class="card">
+          <div class="card-header">Delivery Details</div>
+          <div class="card-body">
+            <form [formGroup]="form">
+              <div class="form-group">
+                <label class="form-label">Delivery Address</label>
+                <textarea formControlName="deliveryAddress" class="form-control" rows="3" placeholder="Enter delivery address"></textarea>
+                @if (form.get('deliveryAddress')?.invalid && form.get('deliveryAddress')?.touched) {
+                  <span class="form-error">Delivery address is required</span>
+                }
+              </div>
+              <div class="form-group">
+                <label class="form-label">Pincode</label>
+                <input type="text" formControlName="pincode" class="form-control" placeholder="600001">
+                @if (form.get('pincode')?.invalid && form.get('pincode')?.touched) {
+                  <span class="form-error">Enter valid 6-digit pincode</span>
+                }
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkout-summary">
+        <div class="card">
+          <div class="card-header">Order Summary</div>
+          <div class="card-body">
+            @for (item of cart$.cartItems(); track item.item.itemId) {
+              <div class="order-item">
+                <span>{{ item.item.name }} × {{ item.quantity }}</span>
+                <span>₹{{ item.item.price * item.quantity }}</span>
+              </div>
+            }
+            <div class="order-total">
+              <span>Total</span>
+              <span>₹{{ cart$.totalPrice() }}</span>
+            </div>
+            <button class="btn btn-primary w-full" (click)="placeOrder()" [disabled]="loading()">
+              @if (loading()) { Placing Order... } @else { Place Order }
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,118 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <div class="page-header">
+      <h1 class="section-title">🍽️ Order Management</h1>
+      @if (orders().length > 0) {
+        <span class="badge badge-primary" style="font-size:14px;padding:8px 14px">{{ orders().length }} total</span>
+      }
+    </div>
+
+    @if (error())   { <div class="alert alert-error">{{ error() }}</div> }
+    @if (success()) { <div class="alert alert-success">{{ success() }}</div> }
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs">
+      @for (tab of tabFilters; track tab.key) {
+        <button class="tab-btn" [class.active]="activeFilter() === tab.key" (click)="activeFilter.set(tab.key)">
+          {{ tab.label }}
+          @if (tabCount(tab.key) > 0) {
+            <span class="tab-count" [class.urgent]="tab.key === 'NEW' && tabCount(tab.key) > 0">
+              {{ tabCount(tab.key) }}
+            </span>
+          }
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="loading-overlay"><div class="spinner"></div></div>
+    } @else if (filteredOrders.length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <div class="empty-state-title">No orders here</div>
+        <p class="text-muted">New orders will appear automatically</p>
+      </div>
+    } @else {
+      <div class="orders-grid">
+        @for (order of filteredOrders; track order.orderId) {
+          <div class="order-card-mgmt" [class.new-order]="isNewOrder(order.status)">
+
+            <!-- Card header -->
+            <div class="order-mgmt-header">
+              <div>
+                <strong class="order-id">#{{ order.orderId }}</strong>
+                @if (isNewOrder(order.status)) {
+                  <span class="new-tag">NEW</span>
+                }
+                <p class="customer-name">👤 {{ order.customerName || 'Customer' }}</p>
+                <p class="text-muted text-sm">{{ order.createdAt | date:'dd MMM yyyy, hh:mm a' }}</p>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+                <span class="badge" [class]="'badge-' + statusClass(order.status)">
+                  {{ order.status.replace('_', ' ') }}
+                </span>
+                <!-- Delete button on every card -->
+                <button class="btn-delete-order" (click)="deleteOrder(order)" title="Delete order">
+                  🗑️ Delete
+                </button>
+              </div>
+            </div>
+
+            <!-- Price breakdown -->
+            <div class="order-mgmt-items">
+              <div class="order-info-row">
+                @if (order.couponCode) {
+                  <span class="coupon-tag">🏷️ {{ order.couponCode }}</span>
+                }
+              </div>
+              <div class="order-price-row">
+                <span class="text-muted text-sm">Subtotal: ₹{{ order.subtotal }}</span>
+                @if (order.discountAmount > 0) {
+                  <span class="discount-text">−₹{{ order.discountAmount }}</span>
+                }
+                <span class="text-muted text-sm">Tax: ₹{{ (order.sgst || 0) + (order.cgst || 0) }}</span>
+                <span class="text-muted text-sm">Delivery: ₹{{ order.deliveryCharge }}</span>
+              </div>
+            </div>
+
+            <!-- Footer with all action buttons -->
+            <div class="order-mgmt-footer">
+              <strong class="order-total">₹{{ order.totalAmount }}</strong>
+              <div class="order-actions">
+
+                <!-- Primary progression: Accept / Mark Preparing / Mark Prepared -->
+                @if (nextStatus(order.status)) {
+                  <button
+                    class="btn btn-sm"
+                    [ngClass]="nextStatusClass(order.status)"
+                    (click)="updateStatus(order, nextStatus(order.status)!)">
+                    {{ nextStatusLabel(order.status) }}
+                  </button>
+                }
+
+                <!-- Decline/Cancel — available while order is not terminal -->
+                @if (!isTerminal(order.status)) {
+                  <button class="btn btn-danger btn-sm" (click)="updateStatus(order, 'CANCELLED')">
+                    ✕ {{ isNewOrder(order.status) ? 'Decline' : 'Cancel' }}
+                  </button>
+                }
+
+                @if (order.status === 'PREPARED') {
+                  <span class="pickup-chip">🛵 Prepared — Awaiting Pickup</span>
+                }
+                @if (order.status === 'DELIVERED') {
+                  <span class="delivered-chip">✅ Delivered</span>
+                }
+                @if (order.status === 'CANCELLED') {
+                  <span class="cancelled-chip">✕ Cancelled</span>
+                }
+
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

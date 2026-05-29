@@ -1,0 +1,103 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+
+    <!-- ── Restaurant ID Setup Prompt ───────────────────────────────────────── -->
+    @if (showIdPrompt()) {
+      <div class="id-prompt-wrap">
+        <div class="id-prompt-card">
+          <div class="id-prompt-icon">🏪</div>
+          <h2>Welcome, Restaurant Owner!</h2>
+          <p class="text-muted">Enter your Restaurant ID to load your dashboard.</p>
+          @if (error()) { <div class="alert alert-error" style="margin-bottom:12px">{{ error() }}</div> }
+          <div class="id-prompt-row">
+            <input
+              type="number"
+              class="form-control"
+              placeholder="e.g. 1"
+              [(ngModel)]="restaurantIdInput"
+              (keyup.enter)="saveRestaurantId()" />
+            <button class="btn btn-primary" (click)="saveRestaurantId()">Continue →</button>
+          </div>
+        </div>
+      </div>
+    } @else {
+
+      <div class="dash-header">
+        <div>
+          <h1>Restaurant Dashboard</h1>
+          <p class="text-muted">Restaurant ID: <strong>#{{ restaurantId() }}</strong></p>
+        </div>
+        <div class="dash-actions">
+          <a routerLink="/restaurant/menu" class="btn btn-primary">✏️ Manage Menu</a>
+          <a routerLink="/restaurant/orders" class="btn btn-outline">📋 View Orders</a>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid grid-4 mb-3">
+        <div class="stat-card">
+          <div class="stat-value">{{ menuItems().length }}</div>
+          <div class="stat-label">Menu Items</div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--warning)">
+          <div class="stat-value" style="color:var(--warning)">{{ pendingCount }}</div>
+          <div class="stat-label">New Orders</div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--success)">
+          <div class="stat-value" style="color:var(--success)">{{ recentOrders().length }}</div>
+          <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--accent)">
+          <div class="stat-value" style="color:var(--accent)">₹{{ totalRevenue }}</div>
+          <div class="stat-label">Revenue Earned</div>
+        </div>
+      </div>
+
+      <!-- Recent Orders Table -->
+      <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+          <span>Recent Orders</span>
+          <a routerLink="/restaurant/orders" class="btn btn-sm btn-outline">Manage All →</a>
+        </div>
+        <div class="card-body" style="padding:0">
+          @if (loading()) {
+            <div class="loading-overlay"><div class="spinner"></div></div>
+          } @else if (recentOrders().length === 0) {
+            <div class="empty-state">
+              <div class="empty-state-icon">📋</div>
+              <div class="empty-state-title">No orders yet</div>
+              <p class="text-muted">Orders placed at your restaurant will appear here</p>
+            </div>
+          } @else {
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Subtotal</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (order of recentOrders().slice(0, 10); track order.orderId) {
+                  <tr>
+                    <td><strong>#{{ order.orderId }}</strong></td>
+                    <td>{{ order.customerName || '—' }}</td>
+                    <td>₹{{ order.subtotal }}</td>
+                    <td><strong>₹{{ order.totalAmount }}</strong></td>
+                    <td><span class="badge" [class]="'badge-' + statusClass(order.status)">{{ order.status }}</span></td>
+                    <td>{{ order.createdAt | date:'dd MMM, hh:mm a' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+
+    }
+  </div>
+</div>

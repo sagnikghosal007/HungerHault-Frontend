@@ -1,0 +1,60 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <div class="profile-wrapper">
+      <div class="profile-card">
+        <div class="profile-avatar">{{ profile()?.name?.charAt(0)?.toUpperCase() || '?' }}</div>
+        <h2>{{ profile()?.name }}</h2>
+        <p class="text-muted">{{ profile()?.email }}</p>
+        <span class="badge badge-primary">{{ profile()?.role }}</span>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between">
+          Profile Details
+          @if (!editing()) {
+            <button class="btn btn-outline btn-sm" (click)="editing.set(true)">Edit</button>
+          }
+        </div>
+        <div class="card-body">
+          @if (success()) { <div class="alert alert-success">{{ success() }}</div> }
+          @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+
+          @if (editing()) {
+            <form [formGroup]="form" (ngSubmit)="save()">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" formControlName="name" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="tel" formControlName="phone" class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Address</label>
+                <textarea formControlName="address" class="form-control" rows="2"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Pincode</label>
+                <input type="text" formControlName="pincode" class="form-control">
+              </div>
+              <div style="display:flex;gap:12px">
+                <button type="submit" class="btn btn-primary" [disabled]="loading()">Save Changes</button>
+                <button type="button" class="btn btn-outline" (click)="editing.set(false)">Cancel</button>
+              </div>
+            </form>
+          } @else {
+            <div class="info-grid">
+              <div class="info-item"><span class="info-label">Name</span><span>{{ profile()?.name }}</span></div>
+              <div class="info-item"><span class="info-label">Email</span><span>{{ profile()?.email }}</span></div>
+              <div class="info-item"><span class="info-label">Phone</span><span>{{ profile()?.phone }}</span></div>
+              <div class="info-item"><span class="info-label">Address</span><span>{{ profile()?.address }}</span></div>
+              <div class="info-item"><span class="info-label">Pincode</span><span>{{ profile()?.pincode }}</span></div>
+            </div>
+            <button class="btn btn-danger btn-sm mt-2" (click)="logout()">Logout</button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

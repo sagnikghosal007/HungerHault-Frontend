@@ -1,0 +1,81 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <h1 class="section-title">Order History</h1>
+
+    @if (loading()) {
+      <div class="loading-overlay"><div class="spinner"></div></div>
+    } @else if (orders().length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <div class="empty-state-title">No orders yet</div>
+        <p class="text-muted">Place your first order to get started</p>
+        <a routerLink="/customer/restaurants" class="btn btn-primary mt-2">Order Now</a>
+      </div>
+    } @else {
+      <div class="orders-list">
+        @for (order of orders(); track order.orderId) {
+          <div class="order-card">
+            <div class="order-card-header">
+              <div>
+                <h3>Order #{{ order.orderId }}</h3>
+                <p class="text-muted text-sm">Restaurant #{{ order.restaurantId }}</p>
+                <p class="text-muted text-sm">{{ order.createdAt | date:'dd MMM yyyy, hh:mm a' }}</p>
+              </div>
+              <div class="order-card-right">
+                <span class="badge" [class]="'badge-' + statusClass(order.status)">{{ order.status }}</span>
+                <span class="order-amount">₹{{ order.totalAmount }}</span>
+              </div>
+            </div>
+
+            <!-- Price breakdown -->
+            <div class="order-breakdown">
+              <span class="breakdown-item">Subtotal: ₹{{ order.subtotal }}</span>
+              @if (order.discountAmount > 0) {
+                <span class="breakdown-item discount">Discount: −₹{{ order.discountAmount }}</span>
+              }
+              <span class="breakdown-item">Tax: ₹{{ (order.sgst || 0) + (order.cgst || 0) }}</span>
+              <span class="breakdown-item">Delivery: ₹{{ order.deliveryCharge }}</span>
+              @if (order.couponCode) {
+                <span class="breakdown-item coupon-tag">🏷️ {{ order.couponCode }}</span>
+              }
+            </div>
+
+            <!-- ── Star Rating (DELIVERED orders only) ── -->
+            @if (order.status === 'DELIVERED') {
+              <div class="rating-section">
+                @if (order.rating || submittedRatings[order.orderId]) {
+                  <!-- Already rated -->
+                  <div class="rating-done">
+                    <app-star-rating [value]="order.rating || pendingRatings[order.orderId]" [readonly]="true" />
+                    <span class="rating-thanks">Thanks for your feedback!</span>
+                  </div>
+                } @else {
+                  <!-- Rating input -->
+                  <div class="rating-prompt">
+                    <span class="rating-label">⭐ Rate your experience</span>
+                    <app-star-rating
+                      [value]="pendingRatings[order.orderId] || 0"
+                      (ratingChange)="pendingRatings[order.orderId] = $event" />
+                    @if (pendingRatings[order.orderId]) {
+                      <button class="btn btn-primary btn-sm" (click)="submitRating(order)">
+                        Submit Rating
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="order-card-actions">
+              <a [routerLink]="['/customer/track', order.orderId]" class="btn btn-outline btn-sm">Track Order</a>
+              @if (order.status === 'DELIVERED') {
+                <a [routerLink]="['/customer/restaurants', order.restaurantId]" class="btn btn-primary btn-sm">Reorder</a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

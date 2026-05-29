@@ -1,0 +1,123 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <h1 class="section-title">👥 User Management</h1>
+
+    @if (actionError()) {
+      <div class="alert alert-error" style="margin-bottom:16px">{{ actionError() }}</div>
+    }
+
+    <div class="user-filters">
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Search by name or email…" class="form-control search-box">
+      <div class="role-filter">
+        @for (r of roles; track r) {
+          <button class="tab-btn" [class.active]="roleFilter === r" (click)="roleFilter = r">{{ r }}</button>
+        }
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-overlay"><div class="spinner"></div></div>
+    } @else {
+      <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+          <span>{{ filteredUsers.length }} Users</span>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th style="text-align:center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (user of filteredUsers; track user.customerId) {
+                  <tr [class.row-inactive]="!user.active">
+                    <td><strong>{{ user.name || '—' }}</strong></td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.phone || '—' }}</td>
+                    <td>
+                      <span class="badge" [class]="'badge-' + roleClass(user.role)">{{ user.role }}</span>
+                    </td>
+                    <td>
+                      <span class="badge" [class]="user.active ? 'badge-success' : 'badge-error'">
+                        {{ user.active ? 'Active' : 'Inactive' }}
+                      </span>
+                    </td>
+                    <td class="actions-cell">
+                      <button class="btn btn-sm btn-outline"
+                              (click)="openEdit(user)"
+                              [disabled]="user.role === 'ADMIN' && user.customerId !== currentUserId"
+                              title="Edit user">
+                        ✏️ Edit
+                      </button>
+                      @if (user.active) {
+                        <button class="btn btn-sm btn-danger"
+                                (click)="deleteUser(user)"
+                                [disabled]="user.role === 'ADMIN' && user.customerId !== currentUserId"
+                                title="Deactivate user">
+                          🚫 Deactivate
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- ── Edit User Modal ──────────────────────────────────────────────────── -->
+@if (editUser()) {
+  <div class="modal-backdrop" (click)="closeEdit()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Edit User</h3>
+        <button class="modal-close" (click)="closeEdit()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-user-info">
+          <span class="badge" [class]="'badge-' + roleClass(editUser()!.role)">{{ editUser()!.role }}</span>
+          <span class="modal-email">{{ editUser()!.email }}</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" [(ngModel)]="editName" placeholder="Full name">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input type="text" class="form-control" [(ngModel)]="editPhone" placeholder="Phone number">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <textarea class="form-control" [(ngModel)]="editAddress" placeholder="Address" rows="3"></textarea>
+        </div>
+
+        @if (actionError()) {
+          <div class="alert alert-error" style="margin-top:8px">{{ actionError() }}</div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" (click)="closeEdit()">Cancel</button>
+        <button class="btn btn-primary" (click)="saveEdit()" [disabled]="editSaving()">
+          @if (editSaving()) { Saving… } @else { Save Changes }
+        </button>
+      </div>
+    </div>
+  </div>
+}

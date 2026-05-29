@@ -1,0 +1,64 @@
+<nav class="navbar">
+  <div class="container navbar-inner">
+    <a routerLink="/" class="navbar-brand" (click)="closeMenu()">
+      <span class="navbar-brand-name"> HungerHault</span>
+      <span class="navbar-tagline">The Full Stop to your Cravings</span>
+    </a>
+
+    <!-- Hamburger button (mobile only) -->
+    <button class="hamburger" (click)="toggleMenu()" [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'">
+      <span [class.open]="menuOpen()"></span>
+      <span [class.open]="menuOpen()"></span>
+      <span [class.open]="menuOpen()"></span>
+    </button>
+
+    <div class="navbar-nav" [class.nav-open]="menuOpen()">
+      @if (!isLoggedIn) {
+        <a routerLink="/login" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Login</a>
+        <a routerLink="/register" class="btn btn-primary btn-sm" routerLinkActive="active" (click)="closeMenu()">Sign Up</a>
+      }
+
+      @if (role === 'CUSTOMER') {
+        <a routerLink="/customer/home" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Home</a>
+        <a routerLink="/customer/restaurants" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Restaurants</a>
+        <a routerLink="/customer/orders" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Orders</a>
+        <a routerLink="/customer/cart" class="nav-link cart-link" routerLinkActive="active" (click)="closeMenu()">
+          🛒 Cart
+          @if (cartCount() > 0) {
+            <span class="cart-badge">{{ cartCount() }}</span>
+          }
+        </a>
+        <a routerLink="/customer/profile" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Profile</a>
+      }
+
+      @if (role === 'RESTAURANT_OWNER') {
+        <a routerLink="/restaurant/dashboard" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Dashboard</a>
+        <a routerLink="/restaurant/menu" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Menu</a>
+        <a routerLink="/restaurant/orders" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Orders</a>
+      }
+
+      @if (role === 'DELIVERY_AGENT') {
+        <a routerLink="/delivery/orders" class="nav-link" routerLinkActive="active" (click)="closeMenu()">My Orders</a>
+        <a routerLink="/delivery/earnings" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Earnings</a>
+      }
+
+      @if (role === 'ADMIN') {
+        <a routerLink="/admin/dashboard" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Dashboard</a>
+        <a routerLink="/admin/users" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Users</a>
+        <a routerLink="/admin/restaurants" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Restaurants</a>
+        <a routerLink="/admin/orders" class="nav-link" routerLinkActive="active" (click)="closeMenu()">Orders</a>
+      }
+
+      <button class="theme-toggle" [class.dark-active]="theme.isDark()" (click)="theme.toggle()"
+              [title]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+        <span class="tt-sun">☀️</span>
+        <span class="tt-thumb"></span>
+        <span class="tt-moon">🌙</span>
+      </button>
+
+      @if (isLoggedIn) {
+        <button class="btn btn-outline btn-sm" (click)="logout()">Logout</button>
+      }
+    </div>
+  </div>
+</nav>

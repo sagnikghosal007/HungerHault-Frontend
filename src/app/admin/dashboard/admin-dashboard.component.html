@@ -1,0 +1,146 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <h1 class="section-title">Admin Dashboard</h1>
+
+    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+
+    <!-- User Stats -->
+    <div class="stats-section-label">👥 Users</div>
+    <div class="grid grid-4 mb-3">
+      <div class="stat-card">
+        <div class="stat-icon">👤</div>
+        <div class="stat-value">{{ totalUsers }}</div>
+        <div class="stat-label">Total Users</div>
+      </div>
+      <div class="stat-card" style="border-left-color:var(--success)">
+        <div class="stat-icon">🏪</div>
+        <div class="stat-value" style="color:var(--success)">{{ restaurantOwners }}</div>
+        <div class="stat-label">Restaurant Owners</div>
+      </div>
+      <div class="stat-card" style="border-left-color:var(--warning)">
+        <div class="stat-icon">🛵</div>
+        <div class="stat-value" style="color:var(--warning)">{{ deliveryAgents }}</div>
+        <div class="stat-label">Delivery Agents</div>
+      </div>
+      <div class="stat-card" style="border-left-color:var(--accent)">
+        <div class="stat-icon">🙋</div>
+        <div class="stat-value" style="color:var(--accent)">{{ activeCustomers }}</div>
+        <div class="stat-label">Active Customers</div>
+      </div>
+    </div>
+
+    <!-- Order Stats -->
+    <div class="stats-section-label">📦 Orders</div>
+    <div class="grid grid-5 mb-3">
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">{{ totalOrders }}</div>
+        <div class="stat-label">Total Orders</div>
+      </div>
+      <div class="stat-card" style="border-left-color:var(--warning)">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value" style="color:var(--warning)">{{ pendingOrders }}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card" style="border-left-color:var(--primary)">
+        <div class="stat-icon">🔄</div>
+        <div class="stat-value" style="color:var(--primary)">{{ activeOrders }}</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-card" style="border-left-color:var(--success)">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" style="color:var(--success)">{{ deliveredOrders }}</div>
+        <div class="stat-label">Delivered</div>
+      </div>
+      <div class="stat-card" style="border-left-color:var(--error)">
+        <div class="stat-icon">❌</div>
+        <div class="stat-value" style="color:var(--error)">{{ cancelledOrders }}</div>
+        <div class="stat-label">Cancelled</div>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="quick-links mb-3">
+      <a routerLink="/admin/users" class="quick-link-card">
+        <span class="ql-icon">👥</span>
+        <span>Manage Users</span>
+      </a>
+      <a routerLink="/admin/restaurants" class="quick-link-card">
+        <span class="ql-icon">🏪</span>
+        <span>Restaurants &amp; Menus</span>
+      </a>
+      <a routerLink="/admin/orders" class="quick-link-card">
+        <span class="ql-icon">📦</span>
+        <span>Order Management</span>
+        @if (pendingOrders > 0) {
+          <span class="ql-badge">{{ pendingOrders }}</span>
+        }
+      </a>
+    </div>
+
+    <div class="admin-grid">
+      <!-- Recent Users -->
+      <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+          Recent Users
+          <a routerLink="/admin/users" class="btn btn-outline btn-sm">View All</a>
+        </div>
+        <div class="card-body" style="padding:0">
+          @if (loading()) {
+            <div class="loading-overlay"><div class="spinner"></div></div>
+          } @else {
+            <table class="table">
+              <thead><tr><th>Name</th><th>Role</th><th>Status</th></tr></thead>
+              <tbody>
+                @for (c of recentUsers; track c.customerId) {
+                  <tr>
+                    <td>
+                      <div style="font-weight:600;font-size:14px">{{ c.name }}</div>
+                      <div class="text-muted text-sm">{{ c.email }}</div>
+                    </td>
+                    <td><span class="badge" [class]="'badge-' + roleClass(c.role)" style="font-size:11px">{{ c.role.replace('_',' ') }}</span></td>
+                    <td><span class="badge" [class]="'badge-' + statusClass(c.active)">{{ c.active ? 'Active' : 'Inactive' }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="card">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+          Recent Orders
+          <a routerLink="/admin/orders" class="btn btn-outline btn-sm">Manage All</a>
+        </div>
+        <div class="card-body" style="padding:0">
+          @if (loading()) {
+            <div class="loading-overlay"><div class="spinner"></div></div>
+          } @else if (recentOrders.length === 0) {
+            <p class="text-muted text-center" style="padding:24px">No orders yet</p>
+          } @else {
+            <table class="table">
+              <thead><tr><th>Order</th><th>Restaurant</th><th>Amount</th><th>Status</th></tr></thead>
+              <tbody>
+                @for (o of recentOrders; track o.orderId) {
+                  <tr>
+                    <td><strong>#{{ o.orderId }}</strong></td>
+                    <td class="text-muted text-sm">#{{ o.restaurantId }}</td>
+                    <td><strong>₹{{ o.totalAmount }}</strong></td>
+                    <td>
+                      <span class="badge" [class]="'badge-' + orderStatusClass(o.status)" style="font-size:11px">
+                        {{ o.status.replace('_',' ') }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

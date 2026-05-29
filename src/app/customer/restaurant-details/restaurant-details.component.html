@@ -1,0 +1,80 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    @if (loading()) {
+      <app-loading message="Loading restaurant..." />
+    } @else {
+      <!-- Restaurant Header -->
+      @if (restaurant()) {
+        <div class="restaurant-hero">
+          <div class="restaurant-hero-info">
+            <h1>{{ restaurant()!.name }}</h1>
+            <p class="rest-desc">{{ restaurant()!.description }}</p>
+            <div class="rest-meta">
+              <span>📍 {{ restaurant()!.address }}</span>
+              <span>🕐 {{ restaurant()!.openingTime }} - {{ restaurant()!.closingTime }}</span>
+              <span>🍽️ {{ restaurant()!.cuisineType }}</span>
+            </div>
+            <div class="rating-section">
+              <span class="text-muted text-sm">Rate this restaurant:</span>
+              <app-star-rating [value]="userRating()" (ratingChange)="rateRestaurant($event)" />
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Category Filter -->
+      <div class="category-tabs">
+        @for (cat of categories; track cat) {
+          <button class="tab-btn" [class.active]="activeCategory() === cat" (click)="activeCategory.set(cat)">
+            {{ cat }}
+          </button>
+        }
+      </div>
+
+      <!-- Menu Items -->
+      <div class="menu-grid">
+        @if (filteredItems.length === 0) {
+          <div class="empty-state">
+            <div class="empty-state-icon">🍽️</div>
+            <div class="empty-state-title">No items in this category</div>
+          </div>
+        } @else {
+          @for (item of filteredItems; track item.itemId) {
+            <div class="menu-item-card">
+              <div class="menu-item-img-wrap">
+                <app-food-cover [cuisineType]="item.cuisineType" [name]="item.name" [imageUrl]="item.imageUrl" height="110px" emojiSize="44px" />
+              </div>
+              <div class="menu-item-info">
+                <div class="menu-item-header">
+                  <div>
+                    <span class="veg-dot" [class.veg]="item.veg ?? item.isVeg" [class.non-veg]="!(item.veg ?? item.isVeg)"></span>
+                    <span class="menu-item-name">{{ item.name }}</span>
+                  </div>
+                  <span class="menu-item-price">₹{{ item.price }}</span>
+                </div>
+                <p class="menu-item-desc">{{ item.description }}</p>
+                <div class="menu-item-footer">
+                  <span class="badge badge-secondary">{{ item.cuisineType }}</span>
+                  @if (item.available) {
+                    @if (cartQty(item) === 0) {
+                      <button class="btn btn-primary btn-sm add-btn" (click)="addToCart(item)">+ Add</button>
+                    } @else {
+                      <div class="qty-control">
+                        <button class="qty-btn" (click)="decrement(item)">−</button>
+                        <span class="qty-value">{{ cartQty(item) }}</span>
+                        <button class="qty-btn qty-btn-plus" (click)="increment(item)">+</button>
+                      </div>
+                    }
+                  } @else {
+                    <span class="badge badge-error">Unavailable</span>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    }
+  </div>
+</div>

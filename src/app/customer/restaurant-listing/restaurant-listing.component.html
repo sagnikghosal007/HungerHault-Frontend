@@ -1,0 +1,128 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <div class="listing-layout">
+      <!-- Filters Sidebar -->
+      <aside class="filters-panel" [class.panel-open]="filtersOpen">
+        <div class="filters-header" (click)="filtersOpen = !filtersOpen">
+          <h3 class="filters-title">Filters</h3>
+          <button class="filters-toggle" [attr.aria-label]="filtersOpen ? 'Collapse filters' : 'Expand filters'">
+            {{ filtersOpen ? '▲' : '▼' }}
+          </button>
+        </div>
+
+        <div class="filters-body">
+          <div class="filter-group">
+            <label class="filter-label">Search</label>
+            <input type="text" [(ngModel)]="searchQuery" placeholder="Enter dish..." class="form-control" (input)="applySearch()">
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Cuisine</label>
+            @for (c of cuisines; track c) {
+              <label class="radio-label">
+                <input type="radio" [value]="c" [(ngModel)]="selectedCuisine" name="cuisine"
+                       (change)="applyClientFilters()"> {{ c }}
+              </label>
+            }
+          </div>
+
+          <div class="filter-group">
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="isVegOnly" (change)="applyClientFilters()"> Veg Only 🌿
+            </label>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Price Range</label>
+            <input type="number" [(ngModel)]="minPrice" placeholder="Min ₹" class="form-control mb-1">
+            <input type="number" [(ngModel)]="maxPrice" placeholder="Max ₹" class="form-control">
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Restaurant</label>
+            <label class="radio-label">
+              <input type="radio" [value]="null" [(ngModel)]="selectedRestaurantId" name="restaurant"
+                     (change)="applyClientFilters()"> All Restaurants
+            </label>
+            @for (r of availableRestaurants; track r.id) {
+              <label class="radio-label">
+                <input type="radio" [value]="r.id" [(ngModel)]="selectedRestaurantId" name="restaurant"
+                       (change)="applyClientFilters()"> {{ r.label }}
+              </label>
+            }
+          </div>
+
+          <button class="btn btn-primary w-full" (click)="applyFilters()">Apply Filters</button>
+          <button class="btn btn-outline w-full mt-1" (click)="clearFilters()">Clear All</button>
+        </div>
+      </aside>
+
+      <!-- Restaurant/Item Listing -->
+      <main class="listing-main">
+        <div class="listing-header">
+          <h1>Restaurants Near You</h1>
+          @if (userPincode) {
+            <span class="badge badge-secondary">📍 {{ userPincode }}</span>
+          }
+        </div>
+
+        @if (loading()) {
+          <app-loading message="Loading restaurants..." />
+        } @else if (restaurants.length === 0) {
+          <div class="empty-state">
+            <div class="empty-state-icon">🏪</div>
+            <div class="empty-state-title">No restaurants found</div>
+            <p class="text-muted">Try changing your filters or search query</p>
+          </div>
+        } @else {
+          @for (restaurant of restaurants; track restaurant.id) {
+            <div class="restaurant-section">
+              <div class="restaurant-header">
+                <a [routerLink]="['/customer/restaurants', restaurant.id]" class="restaurant-name">
+                  🏪 {{ restaurant.name }}
+                </a>
+                <span class="badge badge-secondary">{{ restaurant.items.length }} items</span>
+              </div>
+              <div class="grid grid-3">
+                @for (item of restaurant.items.slice(0, 6); track item.itemId) {
+                  <div class="food-card">
+                    <app-food-cover [cuisineType]="item.cuisineType" [name]="item.name" [imageUrl]="item.imageUrl" height="160px" />
+                    <div class="food-card-body">
+                      <div class="food-card-meta">
+                        <span class="veg-dot" [class.veg]="item.veg ?? item.isVeg" [class.non-veg]="!(item.veg ?? item.isVeg)"></span>
+                        <span>{{ item.cuisineType }}</span>
+                        @if (!item.available) { <span class="badge badge-error">Unavailable</span> }
+                      </div>
+                      <div class="food-card-name">{{ item.name }}</div>
+                      <div class="food-card-desc">{{ item.description }}</div>
+                      <div class="food-card-footer">
+                        <span class="food-card-price">₹{{ item.price }}</span>
+                        @if (item.available) {
+                          @if (cartQty(item) === 0) {
+                            <button class="btn btn-primary btn-sm add-btn" (click)="addToCart(item)">+ Add</button>
+                          } @else {
+                            <div class="qty-control">
+                              <button class="qty-btn" (click)="decrement(item)">−</button>
+                              <span class="qty-value">{{ cartQty(item) }}</span>
+                              <button class="qty-btn qty-btn-plus" (click)="increment(item)">+</button>
+                            </div>
+                          }
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+              @if (restaurant.items.length > 6) {
+                <a [routerLink]="['/customer/restaurants', restaurant.id]" class="view-more">
+                  View all {{ restaurant.items.length }} items →
+                </a>
+              }
+            </div>
+          }
+        }
+      </main>
+    </div>
+  </div>
+</div>

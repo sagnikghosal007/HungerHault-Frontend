@@ -1,0 +1,174 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <div class="page-header">
+      <h1 class="section-title">🏪 Restaurants</h1>
+      <span class="text-muted text-sm">{{ restaurants().length }} restaurant(s)</span>
+    </div>
+
+    @if (success()) {
+      <div class="alert alert-success">{{ success() }}</div>
+    }
+    @if (error()) {
+      <div class="alert alert-error">{{ error() }}</div>
+    }
+
+    <div class="toolbar">
+      <input type="text" [(ngModel)]="searchQuery" class="form-control search-box"
+        placeholder="Search by restaurant ID, owner name, email or dish...">
+    </div>
+
+    @if (loading()) {
+      <div class="loading-overlay"><div class="spinner"></div></div>
+    } @else {
+
+      @if (filteredRestaurants.length === 0) {
+        <div class="empty-state">
+          <div class="empty-state-icon">🍽️</div>
+          <div class="empty-state-title">No restaurants found</div>
+          <p class="text-muted">Restaurant owners add menu items via their portal. Once menus exist they appear here.</p>
+        </div>
+      } @else {
+        <div class="restaurants-list">
+          @for (r of filteredRestaurants; track r.restaurantId) {
+            <div class="restaurant-block" [class.expanded]="r.expanded">
+
+              <!-- ── Header ── -->
+              <div class="restaurant-block-header" (click)="toggle(r)">
+                <div class="restaurant-block-left">
+                  <div class="restaurant-id-badge">#{{ r.restaurantId }}</div>
+                  <div>
+                    <h3>Restaurant #{{ r.restaurantId }}</h3>
+                    <div class="restaurant-meta">
+                      <span class="meta-chip">{{ r.menus.length }} items</span>
+                      <span class="meta-chip veg">🥦 {{ vegCount(r) }} veg</span>
+                      <span class="meta-chip nonveg">🍗 {{ nonVegCount(r) }} non-veg</span>
+                      <span class="meta-chip avail">✓ {{ availableCount(r) }} available</span>
+                      @if (preparingOrders(r).length > 0) {
+                        <span class="meta-chip preparing">⏳ {{ preparingOrders(r).length }} preparing</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+                <div class="restaurant-block-right">
+                  @if (r.owner) {
+                    <div class="owner-chip">
+                      <div class="owner-chip-avatar">{{ r.owner.name.charAt(0).toUpperCase() }}</div>
+                      <div>
+                        <div class="owner-chip-name">{{ r.owner.name }}</div>
+                        <div class="owner-chip-email text-muted text-sm">{{ r.owner.email }}</div>
+                      </div>
+                    </div>
+                  }
+                  <span class="expand-icon">{{ r.expanded ? '▲' : '▼' }}</span>
+                </div>
+              </div>
+
+              <!-- ── Expandable body ── -->
+              @if (r.expanded) {
+                <!-- Tab bar -->
+                <div class="tab-bar">
+                  <button class="tab-btn" [class.active]="r.activeTab === 'menu'"
+                          (click)="setTab(r, 'menu'); $event.stopPropagation()">
+                    🍽️ Menu ({{ r.menus.length }})
+                  </button>
+                  <button class="tab-btn" [class.active]="r.activeTab === 'orders'"
+                          (click)="setTab(r, 'orders'); $event.stopPropagation()">
+                    📦 Orders ({{ r.orders.length }})
+                    @if (preparingOrders(r).length > 0) {
+                      <span class="tab-badge">{{ preparingOrders(r).length }}</span>
+                    }
+                  </button>
+                </div>
+
+                <!-- ── Menu tab ── -->
+                @if (r.activeTab === 'menu') {
+                  @if (r.menus.length === 0) {
+                    <div class="tab-empty">No menu items yet</div>
+                  } @else {
+                    <div class="menu-grid">
+                      @for (item of r.menus; track item.itemId) {
+                        <div class="menu-item-card" [class.unavailable]="!item.available">
+                          <div class="menu-item-top">
+                            <span class="veg-dot">{{ (item.veg ?? item.isVeg) ? '🟢' : '🔴' }}</span>
+                            @if (!item.available) {
+                              <span class="badge badge-error" style="font-size:10px;padding:2px 6px">Unavailable</span>
+                            }
+                          </div>
+                          <div class="menu-item-name">{{ item.name }}</div>
+                          <div class="menu-item-desc text-muted text-sm">{{ item.description }}</div>
+                          <div class="menu-item-footer">
+                            <span class="menu-item-price">₹{{ item.price }}</span>
+                            <span class="menu-item-cuisine badge badge-secondary">{{ item.cuisineType }}</span>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                }
+
+                <!-- ── Orders tab ── -->
+                @if (r.activeTab === 'orders') {
+                  @if (r.orders.length === 0) {
+                    <div class="tab-empty">No orders for this restaurant yet</div>
+                  } @else {
+                    <div class="orders-panel">
+                      <table class="orders-table">
+                        <thead>
+                          <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Assign Agent</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          @for (order of r.orders; track order.orderId) {
+                            <tr>
+                              <td><strong>#{{ order.orderId }}</strong></td>
+                              <td class="text-sm">{{ order.customerId }}</td>
+                              <td><strong>₹{{ order.totalAmount }}</strong></td>
+                              <td>
+                                <span class="badge badge-{{ statusClass(order.status) }}">
+                                  {{ order.status }}
+                                </span>
+                              </td>
+                              <td>
+                                @if (order.status === 'PREPARING') {
+                                  <div class="assign-row">
+                                    <select class="form-control assign-select"
+                                            [(ngModel)]="assigningMap[order.orderId]">
+                                      <option value="">Select agent…</option>
+                                      @for (agent of agents(); track agent.customerId) {
+                                        <option [value]="agent.customerId">{{ agent.name }}</option>
+                                      }
+                                    </select>
+                                    <input type="datetime-local" class="form-control eta-input"
+                                           [(ngModel)]="etaMap[order.orderId]"
+                                           [title]="'ETA (leave blank for +30 min)'">
+                                    <button class="btn btn-primary btn-sm"
+                                            [disabled]="!assigningMap[order.orderId]"
+                                            (click)="assignAgent(order)">
+                                      Assign
+                                    </button>
+                                  </div>
+                                } @else {
+                                  <span class="text-muted text-sm">—</span>
+                                }
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  }
+                }
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

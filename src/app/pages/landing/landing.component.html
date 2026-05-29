@@ -1,0 +1,78 @@
+<app-navbar />
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Now delivering in your area
+      </div>
+      <h1>Delicious Food,<br><span class="highlight">Delivered Fast</span></h1>
+      <p>The Full Stop to your Cravings</p>
+      <div class="hero-actions">
+        <a routerLink="/register" class="btn btn-primary btn-lg">Get Started</a>
+        <a routerLink="/login"    class="btn btn-outline btn-lg">Sign In</a>
+      </div>
+    </div>
+
+    <!-- Hero right panel — live order card + stats -->
+    <div class="hero-panel">
+      <div class="stats-mini">
+        <div class="stat-mini-card">
+          <div class="stat-mini-label">Orders today</div>
+          <div class="stat-mini-val"><span>2.4k</span></div>
+        </div>
+        <div class="stat-mini-card">
+          <div class="stat-mini-label">Avg delivery</div>
+          <div class="stat-mini-val"><span>28</span> min</div>
+        </div>
+        <div class="stat-mini-card">
+          <div class="stat-mini-label">Restaurants</div>
+          <div class="stat-mini-val"><span>340</span>+</div>
+        </div>
+        <div class="stat-mini-card">
+          <div class="stat-mini-label">Rating</div>
+          <div class="stat-mini-val"><span>4.9</span> ★</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="container">
+    <p class="section-eyebrow">Why choose us</p>
+    <h2 class="section-title text-center">Why Choose HungerHault?</h2>
+    <div class="grid grid-4">
+      @for (f of features; track f.title) {
+        <div class="feature-card">
+          <div class="feature-icon">{{ f.icon }}</div>
+          <h3>{{ f.title }}</h3>
+          <p>{{ f.desc }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="how-it-works">
+  <div class="container">
+    <p class="section-eyebrow">Simple process</p>
+    <h2 class="section-title text-center">How It Works</h2>
+    <div class="steps">
+      @for (step of steps; track step.num) {
+        <div class="step">
+          <div class="step-num">{{ step.num }}</div>
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.desc }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <p>© 2026 HungerHault. Built with ❤️</p>
+  </div>
+</footer>

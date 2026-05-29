@@ -1,0 +1,96 @@
+<app-navbar />
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">🍽️</div>
+    <h1 class="auth-title">Create Account</h1>
+    <p class="auth-subtitle">Join HungerHault today</p>
+
+    @if (error()) {
+      <div class="alert alert-error">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" autocomplete="off">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" formControlName="name" class="form-control" [class.error]="f('name')?.invalid && f('name')?.touched" placeholder="John Doe" autocomplete="off">
+          @if (f('name')?.invalid && f('name')?.touched) {
+            <span class="form-error">Name must be at least 2 characters</span>
+          }
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" formControlName="phone" class="form-control" [class.error]="f('phone')?.invalid && f('phone')?.touched" placeholder="9876543210">
+          @if (f('phone')?.invalid && f('phone')?.touched) {
+            <span class="form-error">Enter valid 10-digit phone number</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" formControlName="email" class="form-control" [class.error]="f('email')?.invalid && f('email')?.touched" placeholder="you@example.com" autocomplete="off">
+        @if (f('email')?.invalid && f('email')?.touched) {
+          <span class="form-error">Valid email is required</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="password-wrapper">
+          <input #pwdField type="password" formControlName="password"
+                 class="form-control" [class.error]="f('password')?.invalid && f('password')?.touched"
+                 placeholder="Min 8 characters" autocomplete="new-password">
+          <button type="button" class="pwd-toggle" (click)="togglePassword()"
+                  [title]="showPassword() ? 'Hide password' : 'Show password'">
+            {{ showPassword() ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        @if (f('password')?.touched) {
+          @if (f('password')?.errors?.['required']) {
+            <span class="form-error">Password is required</span>
+          } @else if (f('password')?.errors?.['minlength']) {
+            <span class="form-error">Password must be at least 8 characters</span>
+          } @else if (f('password')?.errors?.['pattern']) {
+            <span class="form-error">Must include uppercase, lowercase letter and a number</span>
+          }
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Address</label>
+        <textarea formControlName="address" class="form-control" [class.error]="f('address')?.invalid && f('address')?.touched" rows="2" placeholder="Enter your full address"></textarea>
+        @if (f('address')?.invalid && f('address')?.touched) {
+          <span class="form-error">Address is required</span>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Pincode</label>
+          <input type="text" formControlName="pincode" class="form-control" [class.error]="f('pincode')?.invalid && f('pincode')?.touched" placeholder="600001">
+          @if (f('pincode')?.invalid && f('pincode')?.touched) {
+            <span class="form-error">Enter valid 6-digit pincode</span>
+          }
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select formControlName="role" class="form-control">
+            @for (r of roles; track r.value) {
+              <option [value]="r.value">{{ r.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full" [disabled]="loading()">
+        @if (loading()) { <span class="spinner-sm"></span> Creating Account... }
+        @else { Create Account }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a routerLink="/login">Sign In</a>
+    </p>
+  </div>
+</div>

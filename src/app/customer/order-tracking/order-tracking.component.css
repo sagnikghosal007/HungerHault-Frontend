@@ -1,0 +1,129 @@
+.tracking-wrapper { max-width: 680px; margin: 0 auto; }
+.tracking-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.tracking-header h1 { font-size: 28px; font-weight: 800; }
+.tracking-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; box-shadow: var(--shadow-lg); }
+
+.progress-steps { display: flex; justify-content: space-between; margin-bottom: 32px; position: relative; overflow-x: auto; padding-bottom: 4px; }
+.progress-steps::before { content: ''; position: absolute; top: 20px; left: 20px; right: 20px; height: 2px; background: var(--border); z-index: 0; }
+.step-item { display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 1; min-width: 56px; }
+.step-circle { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border); background: var(--bg-card); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; color: var(--text-muted); flex-shrink: 0; }
+.step-item.completed .step-circle { background: var(--success); border-color: var(--success); color: white; }
+.step-item.active .step-circle { background: var(--primary); border-color: var(--primary); color: white; }
+.step-label { font-size: 10px; text-align: center; color: var(--text-muted); max-width: 60px; line-height: 1.3; }
+.step-item.active .step-label, .step-item.completed .step-label { color: var(--primary-dark); font-weight: 600; }
+
+.order-details { text-align: center; padding: 24px 0; border-top: 1px solid var(--border); }
+.status-badge { margin-top: 12px; }
+.order-items { padding: 24px 0; border-top: 1px solid var(--border); }
+.order-items h4 { font-weight: 700; margin-bottom: 12px; }
+.track-item { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; color: var(--text-muted); }
+.track-total { display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; border-top: 2px solid var(--border); padding-top: 12px; margin-top: 8px; }
+.w-full { width: 100%; justify-content: center; margin-top: 20px; }
+.status-eta-row { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+.eta-box { display: flex; align-items: center; gap: 10px; background: rgba(34,197,94,0.08); border: 1.5px solid rgba(34,197,94,0.20); padding: 10px 16px; border-radius: var(--radius-lg); }
+.eta-label { font-size: 11px; color: var(--text-muted); }
+.eta-value { font-size: 18px; font-weight: 800; color: var(--primary); }
+.discount-row { color: var(--success); font-weight: 600; }
+
+/* ── Agent Card ── */
+.agent-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  background: linear-gradient(135deg, rgba(34,197,94,0.07) 0%, rgba(250,204,21,0.09) 100%);
+  border: 1.5px solid rgba(34,197,94,0.25);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  text-align: left;
+}
+.agent-avatar {
+  font-size: 42px;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(34,197,94,0.10);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.agent-card-info { display: flex; flex-direction: column; gap: 2px; }
+.agent-card-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.agent-card-name  { font-size: 18px; font-weight: 800; color: var(--text); }
+.agent-stage-label { font-size: 13px; color: var(--primary); font-weight: 600; margin-top: 2px; }
+
+/* ── OTP Box ── */
+.otp-box {
+  margin: 20px 0 4px;
+  background: linear-gradient(135deg, rgba(34,197,94,0.06) 0%, rgba(250,204,21,0.10) 100%);
+  border: 2px dashed var(--primary);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  text-align: center;
+}
+.otp-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.otp-hint { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+.otp-digits {
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: 14px;
+  color: var(--primary);
+  line-height: 1;
+  margin-bottom: 10px;
+  font-family: monospace;
+}
+.otp-note { font-size: 11px; color: var(--text-muted); }
+
+/* ── Live Map ── */
+.map-section { border-top: 1px solid var(--border); padding-top: 20px; margin-bottom: 8px; }
+.map-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.map-title { font-weight: 700; font-size: 15px; }
+.map-live-badge {
+  font-size: 11px; font-weight: 700; color: #fff;
+  background: #22c55e; padding: 2px 8px; border-radius: 20px;
+  animation: pulse-badge 1.5s infinite;
+}
+.map-waiting-badge { font-size: 12px; color: var(--text-muted); }
+@keyframes pulse-badge { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.map-container { width: 100%; height: 300px; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); z-index: 0; }
+
+:global(.agent-map-pin) {
+  font-size: 28px; line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+  animation: bounce-pin 1s infinite alternate;
+}
+@keyframes bounce-pin { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+/* ── Mobile ── */
+@media (max-width: 768px) {
+  .tracking-card { padding: 20px 16px; }
+  .tracking-header h1 { font-size: 22px; }
+  .progress-steps { gap: 4px; padding-bottom: 8px; }
+  .progress-steps::before { display: none; }
+  .step-circle { width: 34px; height: 34px; font-size: 12px; }
+  .step-label { font-size: 9px; max-width: 48px; }
+  .otp-digits { font-size: 32px; letter-spacing: 10px; }
+  .eta-value { font-size: 16px; }
+  .agent-card { padding: 14px; gap: 12px; }
+  .agent-avatar { width: 48px; height: 48px; font-size: 32px; }
+  .agent-card-name { font-size: 16px; }
+  .map-container { height: 220px; }
+}
+
+@media (max-width: 480px) {
+  .tracking-card { padding: 16px 12px; }
+  .otp-digits { font-size: 26px; letter-spacing: 8px; }
+  .status-eta-row { flex-direction: column; align-items: stretch; }
+  .eta-box { justify-content: center; }
+}

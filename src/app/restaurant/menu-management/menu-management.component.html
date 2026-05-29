@@ -1,0 +1,177 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <div class="menu-header">
+      <h1 class="section-title">Menu Management</h1>
+      @if (restaurantId() > 0) {
+        <div class="header-right">
+          <span class="text-muted text-sm">Restaurant ID: <strong>{{ restaurantId() }}</strong></span>
+          <button class="btn btn-primary" (click)="openAdd()">+ Add Item</button>
+        </div>
+      }
+    </div>
+
+    @if (success()) { <div class="alert alert-success">{{ success() }}</div> }
+    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+
+    <!-- Restaurant ID prompt — shown when no restaurantId stored -->
+    @if (showRestaurantIdPrompt()) {
+      <div class="restaurant-id-prompt">
+        <div class="prompt-card">
+          <div class="prompt-icon">🏪</div>
+          <h3>Enter Your Restaurant ID</h3>
+          <p class="text-muted">Enter the Restaurant ID assigned to your restaurant to manage your menu.</p>
+          <div class="prompt-input-row">
+            <input type="number" [(ngModel)]="restaurantIdInput" class="form-control"
+              placeholder="e.g. 1" (keyup.enter)="saveRestaurantId()">
+            <button class="btn btn-primary" (click)="saveRestaurantId()">Continue</button>
+          </div>
+        </div>
+      </div>
+    } @else {
+
+      <!-- Add/Edit Form Modal -->
+      @if (showForm()) {
+        <div class="modal-overlay" (click)="cancel()">
+          <div class="modal-card" (click)="$event.stopPropagation()">
+            <h3>{{ editingItem() ? 'Edit Item' : 'Add New Item' }}</h3>
+            <form [formGroup]="form" (ngSubmit)="save()">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Item Name</label>
+                  <input type="text" formControlName="name" class="form-control"
+                    [class.error]="form.get('name')?.invalid && form.get('name')?.touched"
+                    placeholder="e.g. Butter Chicken">
+                  @if (form.get('name')?.invalid && form.get('name')?.touched) {
+                    <span class="form-error">Item name is required</span>
+                  }
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Price (₹)</label>
+                  <input type="number" formControlName="price" class="form-control"
+                    [class.error]="form.get('price')?.invalid && form.get('price')?.touched">
+                  @if (form.get('price')?.invalid && form.get('price')?.touched) {
+                    <span class="form-error">Enter a valid price</span>
+                  }
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea formControlName="description" class="form-control" rows="2"
+                  [class.error]="form.get('description')?.invalid && form.get('description')?.touched"
+                  placeholder="Describe the dish..."></textarea>
+                @if (form.get('description')?.invalid && form.get('description')?.touched) {
+                  <span class="form-error">Description is required</span>
+                }
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Cuisine Type</label>
+                  <select formControlName="cuisineType" class="form-control">
+                    @for (c of cuisineTypes; track c) { <option [value]="c">{{ c }}</option> }
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Pincode</label>
+                  <input type="text" formControlName="pincode" class="form-control"
+                    [class.error]="form.get('pincode')?.invalid && form.get('pincode')?.touched"
+                    placeholder="6-digit pincode">
+                  @if (form.get('pincode')?.invalid && form.get('pincode')?.touched) {
+                    <span class="form-error">Enter valid 6-digit pincode</span>
+                  }
+                </div>
+              </div>
+
+              <div class="form-row toggles">
+                <label class="toggle-label">
+                  <input type="checkbox" formControlName="isVeg"> Vegetarian 🌿
+                </label>
+                <label class="toggle-label">
+                  <input type="checkbox" formControlName="available"> Available
+                </label>
+              </div>
+
+              <!-- ── Image Upload ───────────────────────────────────────── -->
+              <div class="form-group image-upload-group">
+                <label class="form-label">Dish Image <span class="text-muted">(optional, max 2 MB)</span></label>
+                <div class="image-upload-area">
+                  <!-- Preview -->
+                  @if (imageUrl()) {
+                    <div class="image-preview-wrap">
+                      <img [src]="imageUrl()" alt="Dish preview" class="image-preview" />
+                      <button type="button" class="btn-remove-img" (click)="clearImage()" title="Remove image">✕</button>
+                    </div>
+                  } @else {
+                    <div class="image-placeholder">
+                      <app-food-cover
+                        [cuisineType]="form.get('cuisineType')?.value || ''"
+                        [name]="form.get('name')?.value || ''"
+                        height="110px" emojiSize="44px" />
+                      <p class="placeholder-hint">No image selected — showing auto-generated cover</p>
+                    </div>
+                  }
+                  <!-- File input -->
+                  <label class="btn btn-outline btn-sm upload-btn">
+                    📷 {{ imageUrl() ? 'Change Image' : 'Upload Image' }}
+                    <input type="file" accept="image/*" (change)="onFileSelected($event)" style="display:none">
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" [disabled]="loading()">
+                  @if (loading()) { Saving... } @else { Save Item }
+                </button>
+                <button type="button" class="btn btn-outline" (click)="cancel()">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
+
+      <!-- Menu Items Grid -->
+      @if (menuItems().length === 0) {
+        <div class="empty-state">
+          <div class="empty-state-icon">🍽️</div>
+          <div class="empty-state-title">No menu items yet</div>
+          <p class="text-muted">Click "Add Item" to add your first menu item</p>
+        </div>
+      } @else {
+        <div class="grid grid-3">
+          @for (item of menuItems(); track item.itemId) {
+            <div class="menu-card" [class.unavailable]="!item.available">
+              <app-food-cover [cuisineType]="item.cuisineType" [name]="item.name" [imageUrl]="item.imageUrl" height="130px" emojiSize="52px" />
+              <div class="menu-card-body">
+                <div class="menu-card-header">
+                  <span class="veg-dot" [class.veg]="item.veg ?? item.isVeg" [class.non-veg]="!(item.veg ?? item.isVeg)"></span>
+                  <span class="menu-card-name">{{ item.name }}</span>
+                  @if (!item.available) {
+                    <span class="badge badge-error" style="margin-left:auto">Disabled</span>
+                  }
+                </div>
+                <p class="menu-card-desc">{{ item.description }}</p>
+                <div class="menu-card-meta">
+                  <span class="menu-card-price">₹{{ item.price }}</span>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <span class="badge badge-secondary">{{ item.cuisineType }}</span>
+                    <span class="badge badge-secondary">📍 {{ item.pincode }}</span>
+                  </div>
+                </div>
+                <div class="menu-card-actions">
+                  <button class="btn btn-sm" [class]="item.available ? 'btn-warning' : 'btn-success'"
+                    (click)="toggleAvailability(item)">
+                    {{ item.available ? 'Disable' : 'Enable' }}
+                  </button>
+                  <button class="btn btn-outline btn-sm" (click)="openEdit(item)">Edit</button>
+                  <button class="btn btn-danger btn-sm" (click)="delete(item)">Delete</button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

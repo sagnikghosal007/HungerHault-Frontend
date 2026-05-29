@@ -1,0 +1,139 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <h1 class="section-title">Your Cart 🛒</h1>
+
+    @if (cart.cartItems().length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon">🛒</div>
+        <div class="empty-state-title">Your cart is empty</div>
+        <p class="text-muted">Browse restaurants and add some delicious food!</p>
+        <a routerLink="/customer/restaurants" class="btn btn-primary mt-2">Browse Restaurants</a>
+      </div>
+    } @else {
+      <!-- First-order promo banner — only for verified first-time customers -->
+      @if (isFirstOrder() && !couponApplied()) {
+        <div class="promo-banner">
+          <span class="promo-icon">🎉</span>
+          <div>
+            <strong>Welcome to HungerHault! Use code <span class="promo-code">FIRST10</span> for 10% off your first order</strong>
+            <p class="text-sm text-muted mt-1">Also try: SAVE20 (min ₹500) · FLAT50 (min ₹200)</p>
+          </div>
+          <button class="btn btn-sm btn-primary" (click)="couponInput = 'FIRST10'; applyCoupon()">Apply</button>
+        </div>
+      }
+
+      <div class="cart-layout">
+        <!-- Cart items list -->
+        <div class="cart-items-panel">
+          @for (item of cart.cartItems(); track item.item.itemId) {
+            <div class="cart-item">
+              <div class="cart-thumb">
+                <app-food-cover
+                  [cuisineType]="item.item.cuisineType"
+                  [name]="item.item.name"
+                  [imageUrl]="item.item.imageUrl"
+                  height="70px"
+                  emojiSize="32px" />
+              </div>
+              <div class="cart-item-info">
+                <div class="cart-item-name">{{ item.item.name }}</div>
+                <div class="cart-item-meta">
+                  <span class="veg-dot" [class.veg]="item.item.veg ?? item.item.isVeg" [class.non-veg]="!(item.item.veg ?? item.item.isVeg)"></span>
+                  <span class="text-muted text-sm">{{ item.item.cuisineType }}</span>
+                </div>
+                <div class="cart-item-price">₹{{ item.item.price }} each</div>
+              </div>
+              <div class="qty-control">
+                <button class="qty-btn" (click)="cart.updateQuantity(item.item.itemId, item.quantity - 1)">−</button>
+                <span class="qty-value">{{ item.quantity }}</span>
+                <button class="qty-btn" (click)="cart.updateQuantity(item.item.itemId, item.quantity + 1)">+</button>
+              </div>
+              <div class="cart-item-total">₹{{ item.item.price * item.quantity }}</div>
+              <button class="remove-btn" (click)="cart.removeItem(item.item.itemId)" title="Remove">🗑️</button>
+            </div>
+          }
+
+          <!-- Add more items -->
+          <div class="add-more-bar">
+            <a [routerLink]="['/customer/restaurants', cart.restaurantId()]" class="add-more-link">
+              ＋ Add more items from this restaurant
+            </a>
+            <a routerLink="/customer/restaurants" class="browse-more-link">Browse other restaurants</a>
+          </div>
+
+          <!-- Coupon section -->
+          <div class="coupon-section">
+            <div class="coupon-header">🏷️ Have a coupon?</div>
+            @if (couponApplied()) {
+              <div class="coupon-applied">
+                <span>✅ <strong>{{ couponApplied() }}</strong> applied — you save ₹{{ discountAmount() }}!</span>
+                <button class="btn btn-sm btn-outline" (click)="removeCoupon()">Remove</button>
+              </div>
+            } @else {
+              <div class="coupon-row">
+                <input type="text" [(ngModel)]="couponInput" class="form-control coupon-input"
+                  placeholder="Enter coupon code" (keyup.enter)="applyCoupon()"
+                  style="text-transform:uppercase">
+                <button class="btn btn-primary" (click)="applyCoupon()">Apply</button>
+              </div>
+              @if (couponError()) {
+                <p class="coupon-error">{{ couponError() }}</p>
+              }
+              <p class="coupon-hint text-muted text-sm mt-1">
+                @if (isFirstOrder()) { Available: FIRST10 · SAVE20 · FLAT50 · WELCOME }
+                @else { Available: SAVE20 · FLAT50 · WELCOME }
+              </p>
+            }
+          </div>
+        </div>
+
+        <!-- Order Summary sidebar -->
+        <div class="cart-summary">
+          <div class="card">
+            <div class="card-header">Order Summary</div>
+            <div class="card-body">
+              <div class="summary-row">
+                <span>Subtotal ({{ cart.totalItems() }} items)</span>
+                <span>₹{{ subtotal }}</span>
+              </div>
+              <div class="summary-row">
+                <span>Delivery Fee</span>
+                @if (deliveryFee === 0) {
+                  <span style="color:var(--success);font-weight:700">FREE 🎉</span>
+                } @else {
+                  <span>₹{{ deliveryFee }}</span>
+                }
+              </div>
+              @if (subtotal < 500) {
+                <div class="summary-row" style="font-size:12px;color:var(--text-muted)">
+                  <span>Add ₹{{ 500 - subtotal }} more for free delivery</span>
+                </div>
+              }
+              <div class="summary-row taxes">
+                <span>Taxes (5%)</span>
+                <span>₹{{ taxAmount }}</span>
+              </div>
+              @if (discountAmount() > 0) {
+                <div class="summary-row discount-row">
+                  <span>🏷️ Coupon ({{ couponApplied() }})</span>
+                  <span class="discount-amount">− ₹{{ discountAmount() }}</span>
+                </div>
+              }
+              <div class="summary-total">
+                <span>Total</span>
+                <span>₹{{ finalTotal }}</span>
+              </div>
+              @if (discountAmount() > 0) {
+                <div class="savings-badge">🎉 You're saving ₹{{ discountAmount() }} on this order!</div>
+              }
+              <a routerLink="/customer/checkout" class="btn btn-primary w-full" style="justify-content:center;margin-top:16px">
+                Proceed to Checkout →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

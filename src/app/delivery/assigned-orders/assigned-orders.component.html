@@ -1,0 +1,100 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <h1 class="section-title">Assigned Orders</h1>
+
+    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+
+    @if (loading()) {
+      <div class="loading-overlay"><div class="spinner"></div></div>
+    } @else if (agentOrders().length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon">🚚</div>
+        <div class="empty-state-title">No assigned orders</div>
+        <p class="text-muted">You have no active deliveries at the moment</p>
+      </div>
+    } @else {
+      <div class="delivery-list">
+        @for (view of agentOrders(); track view.delivery.deliveryId) {
+          <div class="delivery-card">
+
+            <!-- Header -->
+            <div class="delivery-card-header">
+              <div>
+                <h3>Order #{{ view.delivery.orderId }}</h3>
+                <p class="text-muted text-sm">
+                  Restaurant #{{ view.order?.restaurantId ?? '—' }}
+                </p>
+              </div>
+              <span class="badge" [class]="'badge-' + deliveryStatusClass(view.delivery.status)">
+                {{ deliveryStatusLabel(view.delivery.status) }}
+              </span>
+            </div>
+
+            <!-- Order info -->
+            <div class="delivery-info">
+              <div class="info-row">
+                <span class="info-icon">🏪</span>
+                <span>Pickup from: Restaurant #{{ view.order?.restaurantId ?? '—' }}</span>
+              </div>
+              @if (view.delivery.estimatedTimeOfArrival) {
+                <div class="info-row">
+                  <span class="info-icon">🕐</span>
+                  <span>ETA: {{ view.delivery.estimatedTimeOfArrival | date:'shortTime' }}</span>
+                </div>
+              }
+              @if (view.order) {
+                <div class="info-row">
+                  <span class="info-icon">💰</span>
+                  <span>Order value: ₹{{ view.order.totalAmount }}</span>
+                </div>
+              }
+            </div>
+
+            <!-- Actions based on DELIVERY status -->
+            <div class="delivery-actions">
+
+              @if (view.delivery.status === 'ASSIGNED') {
+                <button class="btn btn-primary" (click)="markPickedUp(view)">
+                  ✅ Mark Picked Up
+                </button>
+              }
+
+              @if (view.delivery.status === 'PICKED_UP') {
+                <button class="btn btn-primary" (click)="markOutForDelivery(view)">
+                  🛵 Out for Delivery
+                </button>
+                <a [routerLink]="['/delivery/otp', view.delivery.orderId]" class="btn btn-success">
+                  🔐 Verify OTP &amp; Deliver
+                </a>
+              }
+
+              @if (view.delivery.status === 'OUT_FOR_DELIVERY') {
+                <a [routerLink]="['/delivery/otp', view.delivery.orderId]" class="btn btn-success">
+                  🔐 Verify OTP &amp; Deliver
+                </a>
+              }
+
+              <!-- Live GPS sharing -->
+              @if (sharingLocationFor() === view.delivery.orderId) {
+                <button class="btn btn-location-active" (click)="stopSharingLocation()">
+                  <span class="location-dot"></span> Sharing Location — Stop
+                </button>
+              } @else {
+                <button class="btn btn-location" (click)="startSharingLocation(view.delivery.orderId)">
+                  📍 Share My Location
+                </button>
+              }
+
+            </div>
+
+            @if (locationError() && sharingLocationFor() === view.delivery.orderId) {
+              <p class="location-error">⚠️ {{ locationError() }}</p>
+            }
+
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

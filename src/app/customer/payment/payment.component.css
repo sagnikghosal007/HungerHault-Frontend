@@ -1,0 +1,146 @@
+.payment-wrapper { max-width: 520px; margin: 0 auto; }
+
+/* ── Card wrapper ── */
+.payment-card { padding: 32px; }
+
+/* ── Order Summary ── */
+.order-info { margin-bottom: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.order-info h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.amount-breakdown { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.breakdown-row { display: flex; justify-content: space-between; font-size: 14px; }
+.breakdown-row.discount { color: var(--success); font-weight: 600; }
+.breakdown-row.total-row { border-top: 2px solid var(--border); padding-top: 10px; margin-top: 4px; font-weight: 800; font-size: 16px; }
+.amount { font-size: 28px; font-weight: 900; color: var(--primary); }
+
+/* ── Payment Methods ── */
+.payment-methods h4 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+.method-option {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: var(--transition);
+  background: var(--bg-card);
+}
+.method-option:hover { border-color: rgba(34,197,94,0.40); }
+.method-option.selected { border-color: var(--primary); background: rgba(34,197,94,0.05); }
+.method-option input { display: none; }
+.method-icon { font-size: 22px; flex-shrink: 0; }
+.method-text { display: flex; flex-direction: column; flex: 1; }
+.method-label { font-weight: 600; font-size: 14px; }
+.method-desc { font-size: 12px; }
+
+.card-brands { display: flex; gap: 4px; margin-left: auto; }
+.brand-chip {
+  background: #f1f1f1; color: #444;
+  padding: 2px 7px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: .5px;
+}
+
+/* ── Stripe section ── */
+.stripe-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.stripe-badge {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.stripe-badge strong { color: var(--text); }
+.stripe-lock { font-size: 14px; }
+.test-badge {
+  margin-left: auto;
+  background: #f59e0b;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 12px;
+  letter-spacing: .5px;
+}
+
+/* Test hint */
+.test-hint {
+  background: var(--bg-card);
+  border: 1px solid #fbbf24;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.hint-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; font-weight: 600; color: #92400e;
+  margin-bottom: 6px;
+}
+.hint-use-btn {
+  background: #f59e0b; color: #fff;
+  border: none; border-radius: 6px;
+  padding: 3px 10px; font-size: 12px; font-weight: 700;
+  cursor: pointer;
+}
+.hint-use-btn:hover { background: #d97706; }
+.hint-details { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hint-details code {
+  font-family: monospace; font-size: 14px; font-weight: 700;
+  background: var(--bg-card); padding: 1px 6px; border-radius: 4px; color: #7c3aed;
+}
+.hint-sep { color: #a0a0a0; }
+
+/* Form fields */
+.field-group { margin-bottom: 14px; flex: 1; }
+.field-label {
+  display: block;
+  font-size: 12px; font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.field-input {
+  width: 100%; box-sizing: border-box;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 15px;
+  background: var(--bg-card);
+  color: var(--text);
+  transition: border-color .15s;
+  outline: none;
+}
+.field-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(34,197,94,0.12); }
+.field-input::placeholder { color: #bbb; }
+
+.card-input-wrap { position: relative; }
+.card-input-wrap .field-input { padding-right: 42px; }
+.card-icon {
+  position: absolute; right: 12px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px; pointer-events: none;
+}
+
+.field-row { display: flex; gap: 12px; }
+
+/* ── Pay button ── */
+.pay-btn { width: 100%; justify-content: center; margin-top: 20px; font-size: 16px; padding: 14px; }
+
+/* Spinner inside button */
+.btn-spinner {
+  display: inline-block;
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Success ── */
+.success-screen { text-align: center; padding: 60px 20px; }
+.success-icon { font-size: 80px; margin-bottom: 24px; }
+.success-screen h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }

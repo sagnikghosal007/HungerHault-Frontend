@@ -1,0 +1,63 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <div class="otp-wrapper">
+      <h1 class="section-title">Verify OTP &amp; Deliver</h1>
+      <p class="text-muted" style="text-align:center;margin-bottom:24px">Order #{{ orderId() }}</p>
+
+      @if (success()) {
+        <div class="otp-success">
+          <div class="success-icon">🎉</div>
+          <h2>Delivery Confirmed!</h2>
+          <p class="text-muted">Order #{{ orderId() }} marked as delivered successfully.</p>
+          <p class="text-muted text-sm mt-1">Returning to your orders…</p>
+        </div>
+      } @else {
+        <div class="otp-card">
+
+          <!-- Instruction -->
+          <div class="otp-instruction">
+            <div class="step-icon">🔐</div>
+            <h3>Enter Customer's OTP</h3>
+            <p class="text-muted">
+              The customer received a 6-digit OTP via SMS when you were assigned.
+              Ask the customer to share it with you, then enter it below to complete the delivery.
+            </p>
+          </div>
+
+          @if (error()) {
+            <div class="alert alert-error" style="margin-bottom:16px">{{ error() }}</div>
+          }
+
+          <!-- OTP Input -->
+          <div class="otp-input-group">
+            <input
+              type="text"
+              inputmode="numeric"
+              [(ngModel)]="otpCode"
+              class="form-control otp-input"
+              placeholder="• • • • • •"
+              maxlength="6"
+              (keyup.enter)="verifyAndDeliver()"
+            />
+            <button
+              class="btn btn-success btn-lg w-full"
+              style="justify-content:center;margin-top:8px"
+              (click)="verifyAndDeliver()"
+              [disabled]="loading()">
+              @if (loading()) {
+                <span class="spinner-sm"></span> Verifying…
+              } @else {
+                ✅ Verify OTP &amp; Mark Delivered
+              }
+            </button>
+          </div>
+
+          <p class="text-muted text-sm" style="text-align:center;margin-top:16px">
+            💡 The customer can view their OTP on the Order Tracking page.
+          </p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

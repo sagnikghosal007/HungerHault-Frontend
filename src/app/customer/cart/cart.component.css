@@ -1,0 +1,89 @@
+.cart-layout { display: grid; grid-template-columns: 1fr 360px; gap: 32px; align-items: start; }
+@media (max-width: 768px) { .cart-layout { grid-template-columns: 1fr; } }
+
+/* ── Promo Banner ── */
+.promo-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(135deg, rgba(34,197,94,0.08) 0%, rgba(250,204,21,0.12) 100%);
+  border: 1.5px dashed var(--primary);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+.promo-icon { font-size: 28px; flex-shrink: 0; }
+.promo-banner > div { flex: 1; }
+.promo-code { color: var(--primary-dark); background: rgba(34,197,94,0.14); padding: 2px 8px; border-radius: 6px; font-family: monospace; font-size: 15px; font-weight: 800; }
+
+/* ── Cart Items Panel ── */
+.cart-items-panel { background: var(--bg-card); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; border: 1px solid var(--border); }
+.cart-item { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+.cart-item:last-of-type { border-bottom: none; }
+.cart-item:hover { background: rgba(34,197,94,0.02); }
+
+.cart-thumb { width: 70px; height: 70px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-name { font-weight: 700; font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cart-item-meta { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+.cart-item-price { font-size: 13px; color: var(--text-muted); }
+.cart-item-total { font-weight: 800; font-size: 16px; color: var(--primary); min-width: 70px; text-align: right; }
+.remove-btn { background: none; border: none; cursor: pointer; font-size: 18px; padding: 6px; border-radius: 8px; transition: var(--transition); opacity: 0.5; }
+.remove-btn:hover { opacity: 1; background: rgba(229,62,62,0.1); }
+
+/* ── Add More Items Bar ── */
+.add-more-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  flex-wrap: wrap;
+}
+.add-more-link {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 2px solid var(--primary);
+  border-radius: 24px;
+  transition: var(--transition);
+}
+.add-more-link:hover {
+  background: var(--primary);
+  color: white;
+}
+.browse-more-link {
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.browse-more-link:hover { color: var(--primary); text-decoration: underline; }
+
+/* ── Coupon Section ── */
+.coupon-section { padding: 20px 18px; border-top: 1px solid var(--border); background: var(--bg); }
+.coupon-header { font-weight: 700; font-size: 15px; margin-bottom: 12px; color: var(--text); }
+.coupon-row { display: flex; gap: 10px; }
+.coupon-input { flex: 1; letter-spacing: 1px; font-weight: 600; }
+.coupon-error { color: #e53e3e; font-size: 13px; margin-top: 6px; }
+.coupon-hint { font-size: 12px; }
+.coupon-applied { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(72,187,120,0.1); border: 1.5px solid rgba(72,187,120,0.4); padding: 10px 14px; border-radius: var(--radius); color: #276749; font-size: 14px; }
+[data-theme="dark"] .coupon-applied { color: #68d391; }
+
+/* ── Summary ── */
+.cart-summary { position: sticky; top: 90px; }
+.summary-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; color: var(--text-muted); }
+.taxes { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 12px; }
+.discount-row { color: var(--success); font-weight: 600; }
+.discount-amount { color: #276749; font-weight: 700; }
+[data-theme="dark"] .discount-amount { color: #68d391; }
+.summary-total { display: flex; justify-content: space-between; font-size: 20px; font-weight: 800; padding: 16px 0; border-top: 2px solid var(--border); margin-top: 8px; color: var(--text); }
+.savings-badge { background: linear-gradient(135deg, #f0fff4, #c6f6d5); color: #276749; border-radius: var(--radius); padding: 10px 14px; font-size: 13px; font-weight: 600; text-align: center; margin-top: 8px; }
+[data-theme="dark"] .savings-badge { background: rgba(72,187,120,0.15); color: #68d391; }

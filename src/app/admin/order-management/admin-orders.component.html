@@ -1,0 +1,136 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <h1 class="section-title">📦 Order Management</h1>
+
+    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+    @if (success()) { <div class="alert alert-success">{{ success() }}</div> }
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs">
+      @for (tab of tabFilters; track tab.key) {
+        <button class="tab-btn" [class.active]="activeFilter() === tab.key"
+                (click)="activeFilter.set(tab.key)">
+          {{ tab.label }}
+          <span class="tab-count">{{ tabCount(tab.key) }}</span>
+        </button>
+      }
+    </div>
+
+    <!-- Flow info banner -->
+    <div class="flow-banner">
+      <span class="flow-step">⏳ PENDING</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">✓ ACCEPTED</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">👨‍🍳 PREPARING</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step highlight">🚴 Assign Agent here</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">🛵 PICKED UP → OUT FOR DELIVERY</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">🔐 OTP Verify → ✅ DELIVERED</span>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-overlay"><div class="spinner"></div></div>
+    } @else if (filteredOrders.length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <div class="empty-state-title">No orders in this category</div>
+      </div>
+    } @else {
+      <div class="orders-table-wrap card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Restaurant</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>ETA</th>
+              <th>Assign Delivery Agent</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of filteredOrders; track order.orderId) {
+              <tr>
+                <td><strong>#{{ order.orderId }}</strong></td>
+                <td class="text-sm">{{ customerName(order.customerId) }}</td>
+                <td class="text-muted text-sm">Rest. #{{ order.restaurantId }}</td>
+                <td><strong>₹{{ order.totalAmount }}</strong></td>
+                <td>
+                  <span class="badge" [class]="'badge-' + statusClass(order.status)">
+                    {{ order.status }}
+                  </span>
+                </td>
+                <td><span class="eta-chip">{{ getEta(order) }}</span></td>
+
+                <!-- ── Assign Delivery Agent (shown only when PREPARING & not yet assigned) ── -->
+                <td>
+                  @if (canAssign(order.status) && !isAgentAssigned(order.orderId)) {
+                    <div class="assign-row">
+                      <select class="form-control form-control-sm"
+                              [(ngModel)]="assigningMap[order.orderId]">
+                        <option value="">Select agent…</option>
+                        @for (agent of agents(); track agent.customerId) {
+                          <option [value]="agent.customerId">{{ agent.name }}</option>
+                        }
+                      </select>
+                      <input type="datetime-local" class="form-control form-control-sm eta-input"
+                             [(ngModel)]="etaMap[order.orderId]"
+                             title="Optional ETA (defaults to 30 min)">
+                      <button class="btn btn-primary btn-sm"
+                              [disabled]="!assigningMap[order.orderId]"
+                              (click)="assignAgent(order)">
+                        🚴 Assign
+                      </button>
+                    </div>
+                  } @else if (isAgentAssigned(order.orderId)) {
+                    <span class="status-chip assigned">{{ deliveryStatusLabel(order.orderId) }}</span>
+                  } @else if (order.status === 'DELIVERED') {
+                    <span class="status-chip delivered">✅ Delivered</span>
+                  } @else if (order.status === 'CANCELLED') {
+                    <span class="status-chip cancelled">❌ Cancelled</span>
+                  } @else {
+                    <span class="text-muted text-sm">—</span>
+                  }
+                </td>
+
+                <!-- ── Status Action Buttons ─────────────────────────────── -->
+                <td>
+                  <div class="action-btns">
+                    @if (order.status === 'PENDING') {
+                      <button class="btn btn-success btn-sm"
+                              (click)="updateStatus(order, 'ACCEPTED')">✓ Accept</button>
+                      <button class="btn btn-danger btn-sm"
+                              (click)="updateStatus(order, 'CANCELLED')">✕ Cancel</button>
+                    }
+                    @if (order.status === 'ACCEPTED') {
+                      <button class="btn btn-primary btn-sm"
+                              (click)="updateStatus(order, 'PREPARING')">👨‍🍳 Mark Preparing</button>
+                    }
+                    @if (order.status === 'PREPARING' && !isAgentAssigned(order.orderId)) {
+                      <span class="text-muted text-sm">← Assign agent</span>
+                    }
+                    @if (order.status === 'PREPARING' && isAgentAssigned(order.orderId)) {
+                      <span class="text-muted text-sm">⏳ En route…</span>
+                    }
+                    @if (order.status === 'DELIVERED') {
+                      <span class="delivered-chip">✅ Complete</span>
+                    }
+                    @if (order.status === 'CANCELLED') {
+                      <span class="delivered-chip" style="color:var(--error)">❌ Cancelled</span>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

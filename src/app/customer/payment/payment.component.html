@@ -1,0 +1,185 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <div class="payment-wrapper">
+      <h1 class="section-title">Complete Payment</h1>
+
+      <!-- ── Success screen ─────────────────────────────────────────── -->
+      @if (success()) {
+        <div class="success-screen">
+          <div class="success-icon">✅</div>
+          <h2>{{ successMsg() }}</h2>
+          <p class="text-muted">Redirecting to order tracking…</p>
+        </div>
+
+      } @else if (order()) {
+
+        @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
+
+        <div class="payment-card card">
+
+          <!-- ── Order summary ─────────────────────────────────────── -->
+          <div class="order-info">
+            <h3>Order #{{ order()!.orderId }}</h3>
+            <p class="text-muted">Restaurant #{{ order()!.restaurantId }}</p>
+            <div class="amount-breakdown">
+              <div class="breakdown-row">
+                <span class="text-muted">Subtotal</span>
+                <span>₹{{ order()!.subtotal }}</span>
+              </div>
+              @if (order()!.discountAmount > 0) {
+                <div class="breakdown-row discount">
+                  <span>Discount</span>
+                  <span>− ₹{{ order()!.discountAmount }}</span>
+                </div>
+              }
+              <div class="breakdown-row">
+                <span class="text-muted">Tax (SGST + CGST)</span>
+                <span>₹{{ order()!.sgst + order()!.cgst }}</span>
+              </div>
+              <div class="breakdown-row">
+                <span class="text-muted">Delivery</span>
+                <span>₹{{ order()!.deliveryCharge }}</span>
+              </div>
+              <div class="breakdown-row total-row">
+                <span>Total</span>
+                <span class="amount">₹{{ order()!.totalAmount }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Payment method selector ───────────────────────────── -->
+          <div class="payment-methods">
+            <h4>Select Payment Method</h4>
+            @for (m of paymentMethods; track m.id) {
+              <label class="method-option" [class.selected]="selectedMethod() === m.id">
+                <input type="radio" [value]="m.id" [checked]="selectedMethod() === m.id"
+                       (change)="selectedMethod.set(m.id)" name="method">
+                <span class="method-icon">{{ m.icon }}</span>
+                <div class="method-text">
+                  <span class="method-label">{{ m.label }}</span>
+                  <span class="method-desc text-muted text-sm">{{ m.desc }}</span>
+                </div>
+                @if (m.id === 'CREDIT_CARD') {
+                  <div class="card-brands">
+                    <span class="brand-chip">VISA</span>
+                    <span class="brand-chip">MC</span>
+                    <span class="brand-chip">RuPay</span>
+                  </div>
+                }
+              </label>
+            }
+          </div>
+
+          <!-- ── Card form (shown when CREDIT_CARD selected) ─────────── -->
+          @if (selectedMethod() === 'CREDIT_CARD') {
+            <div class="stripe-section">
+
+              <!-- Stripe badge -->
+              <div class="stripe-badge">
+                <span class="stripe-lock">🔒</span>
+                <span>Secured by <strong>Stripe</strong></span>
+                <span class="test-badge">TEST MODE</span>
+              </div>
+
+              <!-- Test card hint -->
+              @if (showHint()) {
+                <div class="test-hint">
+                  <div class="hint-header">
+                    <span>🧪 Test card available</span>
+                    <button class="hint-use-btn" (click)="fillTestCard()">Use it →</button>
+                  </div>
+                  <div class="hint-details">
+                    <code>4242 4242 4242 4242</code>
+                    <span class="hint-sep">·</span>
+                    <code>12/26</code>
+                    <span class="hint-sep">·</span>
+                    <code>123</code>
+                  </div>
+                </div>
+              }
+
+              <!-- Card error -->
+              @if (cardError()) {
+                <div class="alert alert-error" style="margin-bottom: 16px;">{{ cardError() }}</div>
+              }
+
+              <!-- Card number -->
+              <div class="field-group">
+                <label class="field-label">Card Number</label>
+                <div class="card-input-wrap">
+                  <input
+                    class="field-input"
+                    type="text"
+                    inputmode="numeric"
+                    placeholder="1234 5678 9012 3456"
+                    maxlength="19"
+                    [value]="cardNumber()"
+                    (input)="onCardNumberInput($event)"
+                  />
+                  <span class="card-icon">💳</span>
+                </div>
+              </div>
+
+              <!-- Expiry + CVV row -->
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label">Expiry Date</label>
+                  <input
+                    class="field-input"
+                    type="text"
+                    inputmode="numeric"
+                    placeholder="MM/YY"
+                    maxlength="5"
+                    [value]="cardExpiry()"
+                    (input)="onExpiryInput($event)"
+                  />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">CVV</label>
+                  <input
+                    class="field-input"
+                    type="password"
+                    inputmode="numeric"
+                    placeholder="•••"
+                    maxlength="4"
+                    [value]="cardCvv()"
+                    (input)="onCvvInput($event)"
+                  />
+                </div>
+              </div>
+
+              <!-- Name on card -->
+              <div class="field-group">
+                <label class="field-label">Name on Card</label>
+                <input
+                  class="field-input"
+                  type="text"
+                  placeholder="As printed on card"
+                  [value]="cardName()"
+                  (input)="cardName.set($any($event.target).value)"
+                />
+              </div>
+            </div>
+          }
+
+          <!-- ── Pay button ────────────────────────────────────────── -->
+          <button class="btn btn-primary btn-lg pay-btn" (click)="pay()" [disabled]="loading()">
+            @if (loading()) {
+              <span class="btn-spinner"></span> Processing…
+            } @else if (selectedMethod() === 'CASH_ON_DELIVERY') {
+              🛵 Confirm Order (Pay on Delivery)
+            } @else {
+              🔒 Pay ₹{{ order()!.totalAmount }} Securely
+            }
+          </button>
+
+        </div>
+
+      } @else {
+        <div class="loading-overlay"><div class="spinner"></div></div>
+        @if (error()) { <div class="alert alert-error mt-2">{{ error() }}</div> }
+      }
+    </div>
+  </div>
+</div>

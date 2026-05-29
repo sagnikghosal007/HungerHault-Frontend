@@ -1,0 +1,47 @@
+.otp-wrapper { max-width: 480px; margin: 0 auto; }
+
+.otp-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 40px 36px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+}
+
+.otp-instruction { text-align: center; margin-bottom: 28px; }
+.step-icon { font-size: 64px; margin-bottom: 16px; }
+.otp-instruction h3 { font-size: 22px; font-weight: 800; margin-bottom: 10px; color: var(--text); }
+.otp-instruction .text-muted { font-size: 14px; line-height: 1.6; }
+
+.otp-input-group { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.otp-input {
+  font-size: 28px;
+  text-align: center;
+  letter-spacing: 10px;
+  max-width: 240px;
+  font-weight: 700;
+  width: 100%;
+}
+
+.spinner-sm {
+  display: inline-block;
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.otp-success {
+  text-align: center;
+  padding: 60px 20px;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+}
+.otp-success .success-icon { font-size: 80px; margin-bottom: 24px; }
+.otp-success h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; color: var(--text); }

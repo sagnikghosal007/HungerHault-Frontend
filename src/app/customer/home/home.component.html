@@ -1,0 +1,90 @@
+<app-navbar />
+<div class="page">
+  <div class="container">
+    <!-- Hero Search -->
+    <div class="home-hero">
+      <h1>What are you craving today?</h1>
+      <p>Order from restaurants near your location</p>
+      <div class="search-bar">
+        <input type="text" [(ngModel)]="searchQuery" placeholder="Search for a dish..." class="search-input" (keyup.enter)="search()">
+        <button class="btn btn-primary" (click)="search()">🔍 Search</button>
+      </div>
+    </div>
+
+    <!-- Quick Categories -->
+    <div class="categories">
+      @for (c of availableCuisines; track c) {
+        <a routerLink="/customer/restaurants" [queryParams]="{cuisine: c}" class="category-chip">
+          <!-- {{ emojiFor(c) }}  -->
+          {{ c }}
+        </a>
+      }
+      <a routerLink="/customer/restaurants" [queryParams]="{veg: true}" class="category-chip veg"> Veg Only</a>
+    </div>
+
+    <!-- Popular Items -->
+    <section>
+      <div class="section-header">
+        <h2 class="section-title">🔥 Popular Near You</h2>
+        <a routerLink="/customer/restaurants" class="view-all">View All →</a>
+      </div>
+
+      @if (loading()) {
+        <app-loading message="Finding food near you..." />
+      } @else if (popularItems().length === 0) {
+        <div class="empty-state">
+          <div class="empty-state-icon">🍽️</div>
+          <div class="empty-state-title">No popular items found</div>
+        </div>
+      } @else {
+        <div class="grid grid-4">
+          @for (item of popularItems().slice(0, 8); track item.itemId) {
+            <div class="food-card" (click)="addToCart(item)">
+              <app-food-cover [cuisineType]="item.cuisineType" [name]="item.name" [imageUrl]="item.imageUrl" height="160px" />
+              <div class="food-card-body">
+                <div class="food-card-meta">
+                  <span class="veg-dot" [class.veg]="item.veg ?? item.isVeg" [class.non-veg]="!(item.veg ?? item.isVeg)"></span>
+                  <span>{{ item.cuisineType }}</span>
+                </div>
+                <div class="food-card-name">{{ item.name }}</div>
+                <div class="food-card-restaurant">Restaurant {{ item.restaurantId }}</div>
+                <div class="food-card-footer">
+                  <span class="food-card-price">₹{{ item.price }}</span>
+                  <button class="btn btn-primary btn-sm add-btn" (click)="addToCart(item); $event.stopPropagation()">+ Add</button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Nearby Items -->
+    @if (nearbyItems().length > 0) {
+      <section class="mt-3">
+        <div class="section-header">
+          <h2 class="section-title">📍 Nearby Dishes</h2>
+        </div>
+        <div class="grid grid-4">
+          @for (item of nearbyItems().slice(0, 4); track item.itemId) {
+            <div class="food-card">
+              <app-food-cover [cuisineType]="item.cuisineType" [name]="item.name" [imageUrl]="item.imageUrl" height="160px" />
+              <div class="food-card-body">
+                <div class="food-card-meta">
+                  <span class="veg-dot" [class.veg]="item.veg ?? item.isVeg" [class.non-veg]="!(item.veg ?? item.isVeg)"></span>
+                  <span>{{ item.cuisineType }}</span>
+                </div>
+                <div class="food-card-name">{{ item.name }}</div>
+                <div class="food-card-restaurant">Restaurant #{{ item.restaurantId }}</div>
+                <div class="food-card-footer">
+                  <span class="food-card-price">₹{{ item.price }}</span>
+                  <button class="btn btn-primary btn-sm add-btn" (click)="addToCart(item)">+ Add</button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</div>

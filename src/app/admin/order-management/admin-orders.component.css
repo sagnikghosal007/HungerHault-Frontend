@@ -1,0 +1,42 @@
+/* ── Flow banner ── */
+.flow-banner {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  margin-bottom: 20px;
+  font-size: 12px; color: var(--text-muted);
+}
+.flow-step { font-weight: 600; }
+.flow-step.highlight { color: var(--primary); background: rgba(34,197,94,0.08); padding: 2px 8px; border-radius: 12px; }
+.flow-arrow { color: var(--text-muted); font-size: 14px; }
+
+/* ── Status chips in assign column ── */
+.status-chip { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+.status-chip.delivered { background: rgba(22,163,74,0.1); color: #16a34a; }
+.status-chip.cancelled { background: rgba(220,38,38,0.1); color: #dc2626; }
+.status-chip.assigned  { background: rgba(34,197,94,0.10); color: var(--primary); }
+.delivered-chip { font-size: 12px; font-weight: 700; color: #16a34a; }
+
+.filter-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+.tab-btn { padding: 8px 16px; border: 2px solid var(--border); border-radius: 24px; background: var(--bg-card); color: var(--text); cursor: pointer; font-weight: 600; font-size: 13px; font-family: inherit; transition: var(--transition); }
+.tab-btn.active, .tab-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(34,197,94,0.06); }
+.tab-count { background: var(--primary); color: white; border-radius: 10px; padding: 1px 7px; font-size: 11px; margin-left: 4px; }
+
+.orders-table-wrap { overflow-x: auto; }
+.form-control-sm { padding: 6px 10px; font-size: 13px; min-width: 140px; }
+
+.assign-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.eta-input { min-width: 160px; font-size: 12px; padding: 5px 8px; }
+.action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.eta-chip {
+  background: rgba(34,197,94,0.10);
+  color: var(--primary);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
